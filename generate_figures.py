@@ -1,6 +1,6 @@
 """
 Generate high-resolution headline figures for README, Walkthrough, and Documentation.
-Includes individual headline figures, diagnostics, real-data benchmarks, and a consolidated 6-panel executive dashboard.
+Includes individual headline figures, diagnostics, simulated retention examples, and a consolidated 6-panel executive dashboard.
 """
 
 import os
@@ -377,8 +377,8 @@ plt.tight_layout()
 plt.savefig("images/expected_value_surface.png", dpi=300)
 plt.close()
 
-# 12. Visual #12: Cookie Cats Real-World Readout
-print("Generating Visual 12: Cookie Cats Real-World Readout...")
+# 12. Visual #12: Simulated Game Retention
+print("Generating Visual 12: Simulated Game Retention...")
 df_cc = load_or_generate_cookie_cats()
 cc_analysis = analyze_cookie_cats_experiment(df_cc)
 
@@ -388,7 +388,7 @@ fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.8), dpi=300)
 r1_c = cc_analysis["test_retention_1"]["control_rate"] * 100
 r1_t = cc_analysis["test_retention_1"]["treatment_rate"] * 100
 bars_r1 = axes[0].bar(["Gate 30 (Ctrl)", "Gate 40 (Trt)"], [r1_c, r1_t], color=["#64748b", "#4f46e5"], width=0.55)
-axes[0].set_title("Day-1 Player Retention\np = 0.074 (Not Stat-Sig)", fontsize=11, fontweight="bold")
+axes[0].set_title(f"Day 1 retention\np = {cc_analysis['test_retention_1']['p_value']:.4f}", fontsize=11, fontweight="bold")
 axes[0].set_ylabel("Retention Rate (%)", fontsize=10)
 axes[0].set_ylim(0, 55)
 for b in bars_r1:
@@ -398,13 +398,13 @@ for b in bars_r1:
 r7_c = cc_analysis["test_retention_7"]["control_rate"] * 100
 r7_t = cc_analysis["test_retention_7"]["treatment_rate"] * 100
 bars_r7 = axes[1].bar(["Gate 30 (Ctrl)", "Gate 40 (Trt)"], [r7_c, r7_t], color=["#059669", "#dc2626"], width=0.55)
-axes[1].set_title("Day-7 Player Retention\np = 0.0015 -> [STAT-SIG DROP -4.3%]", fontsize=11, fontweight="bold", color="#991b1b")
+axes[1].set_title(f"Day 7 retention\np = {cc_analysis['test_retention_7']['p_value']:.4f}", fontsize=11, fontweight="bold", color="#991b1b")
 axes[1].set_ylabel("Retention Rate (%)", fontsize=10)
 axes[1].set_ylim(0, 30)
 for b in bars_r7:
     axes[1].text(b.get_x() + b.get_width()/2, b.get_height() + 0.8, f"{b.get_height():.2f}%", ha="center", fontweight="bold")
 
-plt.suptitle("Cookie Cats Real-World A/B Test (90,189 Players): Gate 30 vs. Gate 40", fontsize=12.5, fontweight="bold")
+plt.suptitle(f"Simulated retention across {len(df_cc):,} players", fontsize=12.5, fontweight="bold")
 plt.tight_layout()
 plt.savefig("images/cookie_cats_experiment_readout.png", dpi=300)
 plt.close()

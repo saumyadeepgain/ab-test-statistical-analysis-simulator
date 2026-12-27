@@ -214,7 +214,7 @@ st.title("📊 A/B Test Design & Statistical Analysis Simulator")
 st.markdown(
     "A production-grade, 2026-relevant product experimentation suite demonstrating **pre-experiment sizing**, "
     "**pre-flight SRM diagnostics**, **frequentist & Bayesian inference**, **outlier Winsorization**, "
-    "**the peeking problem**, **CUPED variance reduction**, and **real dataset benchmarking**."
+    "**the peeking problem**, **CUPED variance reduction**, and **simulated retention analysis**."
 )
 
 # Top KPI Summary Row
@@ -264,7 +264,7 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs([
     "⚡ 5. CUPED Variance Reduction",
     "🔬 6. Assumptions & Outliers",
     "📉 7. Novelty Decay",
-    "🎮 8. Cookie Cats Real Data",
+    "🎮 8. Game retention simulation",
     "📋 9. Executive Readout",
 ])
 
@@ -523,7 +523,7 @@ with tab4:
             color="false_positive_rate_pct",
             color_continuous_scale="Reds",
         )
-        fig_fpr.add_hline(y=alpha * 100, line_dash="dash", line_color="#059669", annotation_text="Nominal 5% Error Budget")
+        fig_fpr.add_hline(y=alpha * 100, line_dash="dash", line_color="#059669", annotation_text=f"Nominal {alpha:.0%} error budget")
         fig_fpr.update_layout(template="plotly_white", coloraxis_showscale=False)
         st.plotly_chart(fig_fpr, use_container_width=True)
 
@@ -670,10 +670,10 @@ with tab7:
         f"Never stop early based on first 48 hours of enthusiastic user testing!"
     )
 
-# ----------------- TAB 8: COOKIE CATS REAL DATA -----------------
+# ----------------- TAB 8: GAME RETENTION SIMULATION -----------------
 with tab8:
-    st.subheader("Real-World Benchmark: Cookie Cats Mobile Game Retention (90,189 Users)")
-    st.markdown("Run the complete analysis pipeline on genuine messy A/B testing data with non-round sample sizes and extreme whale outliers.")
+    st.subheader("Game retention experiment")
+    st.markdown("The bundled sample contains 90,189 simulated players. The generator adds one extreme game-round count to demonstrate sensitivity to outliers.")
 
     df_cookie = load_or_generate_cookie_cats()
     cookie_analysis = analyze_cookie_cats_experiment(df_cookie)
@@ -688,6 +688,12 @@ with tab8:
         t_r7 = cookie_analysis["test_retention_7"]
         st.metric("Day 7 Retention Lift", f"{t_r7['relative_lift']*100:.2f}%", f"p = {t_r7['p_value']:.4f} ({'Significant' if t_r7['is_significant'] else 'Not Significant'})")
 
+    st.write(
+        f"Day 7 retention moved from {t_r7['control_rate']:.2%} to {t_r7['treatment_rate']:.2%} "
+        f"({100*t_r7['absolute_lift']:+.2f} percentage points). "
+        f"The 95% interval for the difference is {100*t_r7['ci_abs_lower']:+.2f} "
+        f"to {100*t_r7['ci_abs_upper']:+.2f} points."
+    )
     st.markdown("#### Game Rounds Outlier Analysis")
     out_cc = cookie_analysis["outlier_analysis_rounds"]
     st.write(f"• **Extreme Whale Outlier**: Max raw game rounds = **{df_cookie['sum_gamerounds'].max():,}** rounds!")

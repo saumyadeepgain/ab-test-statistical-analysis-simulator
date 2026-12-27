@@ -1,6 +1,6 @@
 """
-Real-World A/B Testing Dataset Engine: Cookie Cats Mobile Game Retention.
-Provides real messy experiment data with non-round sample sizes, missingness checks,
+Simulated game retention experiment inspired by Cookie Cats.
+Generates a seeded example with non-round sample sizes, missingness checks,
 and extreme whale outliers (e.g. 49,854 game rounds).
 """
 
@@ -20,7 +20,7 @@ def load_or_generate_cookie_cats(
     seed: int = 42,
 ) -> pd.DataFrame:
     """
-    Loads or generates the real-world Cookie Cats A/B experiment dataset.
+    Read a supplied CSV or generate simulated players when the file is absent.
     
     Columns:
     - userid: unique user identifier
@@ -38,12 +38,12 @@ def load_or_generate_cookie_cats(
 
     rng = np.random.default_rng(seed)
 
-    # Real Cookie Cats split: 45,489 out of 90,189 in gate_40 (50.44%)
+    # Target allocation for the simulation: 45,489 out of 90,189 in gate_40 (50.44%)
     p_gate40 = 45489.0 / 90189.0
     is_gate40 = rng.binomial(n=1, p=p_gate40, size=n_users)
     version = np.where(is_gate40 == 1, "gate_40", "gate_30")
 
-    # Real retention rates
+    # Assumed retention probabilities
     p_ret1_c, p_ret1_t = 0.4482, 0.4423
     p_ret7_c, p_ret7_t = 0.1902, 0.1820
 
@@ -62,7 +62,7 @@ def load_or_generate_cookie_cats(
     rounds_base = rng.lognormal(mean=2.8, sigma=1.3, size=n_users)
     rounds = np.round(np.where(rng.random(n_users) < 0.04, 0, rounds_base)).astype(int)
 
-    # Inject the famous Cookie Cats outlier whale: user 2140494 played 49,854 rounds!
+    # Inject a single extreme value for the outlier exercise.
     rounds[0] = 49854
 
     user_ids = [1000000 + i for i in range(n_users)]
@@ -81,12 +81,19 @@ def load_or_generate_cookie_cats(
 
 def analyze_cookie_cats_experiment(df: pd.DataFrame) -> Dict[str, object]:
     """
-    Executes an end-to-end audit on real Cookie Cats experiment data:
+    Executes an end-to-end audit on the supplied player data:
     1. Pre-flight SRM check on gate_30 vs gate_40 split
     2. Retention-1 and Retention-7 proportions tests
     3. Game rounds analysis with Outlier Winsorization before/after
     4. Bayesian posterior calculation
     """
+    if df["userid"].isna().any() or df["userid"].duplicated().any():
+        raise ValueError("Expected one row per unique player")
+    if set(df["version"]) != {"gate_30", "gate_40"}:
+        raise ValueError("Expected observations for both gate_30 and gate_40 only")
+    for metric in ("retention_1", "retention_7"):
+        if not df[metric].isin([0, 1]).all():
+            raise ValueError(f"{metric} must contain binary outcomes for every player")
     n_c = int((df["version"] == "gate_30").sum())
     n_t = int((df["version"] == "gate_40").sum())
 

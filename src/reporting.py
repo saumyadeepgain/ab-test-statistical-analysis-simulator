@@ -40,7 +40,7 @@ def generate_decision_verdict(
             "verdict": "DO NOT SHIP (GUARDRAIL REGRESSION)",
             "verdict_icon": "🛑",
             "action": "DO NOT SHIP",
-            "summary": f"Target metric improved, but guardrail '{guardrail_metric_name}' suffered a significant regression.",
+            "summary": f"Guardrail '{guardrail_metric_name}' breached its launch threshold.",
             "recommendation": (
                 f"Even if the primary metric had positive lift, the guardrail regression in "
                 f"{guardrail_metric_name} violates launch criteria. Investigate performance bottlenecks."
@@ -52,17 +52,17 @@ def generate_decision_verdict(
             "verdict": "INCONCLUSIVE / NO WIN",
             "verdict_icon": "⏳",
             "action": "HOLD / ITERATE",
-            "summary": f"Observed difference (p={p_value:.4f}) is not statistically significant at alpha=0.05.",
+            "summary": f"Observed difference (p={p_value:.4f}) is not statistically significant at the selected threshold.",
             "recommendation": (
                 "We fail to reject the null hypothesis. The observed lift could easily be random noise. "
-                "If the test reached its planned sample size, conclude there is no real effect. "
+                "Check the confidence interval for effects that still matter to the business. "
                 "Do not ship without compelling strategic reasons."
             ),
         }
 
     # Statistically significant
     if observed_lift > 0:
-        if observed_lift >= mde_target or ci_lower > 0:
+        if observed_lift >= mde_target and ci_lower > 0:
             return {
                 "verdict": "SHIP TO 100% PRODUCTION",
                 "verdict_icon": "🚀",
@@ -70,19 +70,19 @@ def generate_decision_verdict(
                 "summary": f"Statistically significant positive lift (+{observed_lift*100:.2f}%) meeting or exceeding MDE threshold.",
                 "recommendation": (
                     "The treatment demonstrates a statistically sound and practically meaningful lift. "
-                    f"95% Confidence Interval [{ci_lower*100:.2f}%, {ci_upper*100:.2f}%] remains strictly positive. "
+                    f"Confidence interval [{ci_lower*100:.2f}%, {ci_upper*100:.2f}%] remains strictly positive. "
                     "Approved for full production rollout."
                 ),
             }
         else:
             return {
-                "verdict": "MARGINAL WIN (STAT-SIG BUT BELOW MDE)",
+                "verdict": "REVIEW EFFECT SIZE",
                 "verdict_icon": "⚠️",
                 "action": "DISCRETIONARY SHIP",
-                "summary": f"Statistically significant (+{observed_lift*100:.2f}%), but below target MDE (+{mde_target*100:.2f}%).",
+                "summary": f"Statistically significant (+{observed_lift*100:.2f}%), review the target (+{mde_target*100:.2f}%) and interval.",
                 "recommendation": (
-                    "While statistically significant, the observed effect size is smaller than the minimum "
-                    "business threshold originally planned. Weigh developer maintenance overhead against the small gain."
+                    "Check whether the interval and lift justify the "
+                    "planned rollout after accounting for costs."
                 ),
             }
     else:
