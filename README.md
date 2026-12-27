@@ -1,5 +1,11 @@
 # A/B testing simulator
 
+[Open Cartscope](https://saumyadeep-gain.onrender.com/cartscope.html#experiment) · [Launch Python dashboard](https://experiments-sgain.onrender.com) · [Project portfolio](https://saumyadeep-gain.onrender.com/)
+
+The [Cartscope experiment planner](https://saumyadeep-gain.onrender.com/cartscope.html#experiment) also accepts aggregate user and success counts. Load the game example to reproduce the day 7 result without installing Python.
+
+The hosted Python demo uses sample data and may take a minute or two to wake up.
+
 **Should a mobile game move its first gate from level 30 to level 40?** Use this example to design an experiment, check allocation, estimate lift and decide whether a change deserves a rollout. A nine-tab Streamlit app also lets you vary the assumptions.
 
 [Experiment dashboard](app.py) · [Statistical tests](src/frequentist.py) · [Decision rules](src/reporting.py) · [Test suite](tests)
