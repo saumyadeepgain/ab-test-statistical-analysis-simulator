@@ -256,7 +256,7 @@ with kpi4:
     """, unsafe_allow_html=True)
 
 # ----------------- TAB NAVIGATION -----------------
-tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
     "📐 1. Designer & Sizing",
     "🧪 2. Live Simulation & SRM",
     "⚖️ 3. Frequentist vs. Bayesian",
@@ -266,6 +266,7 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs([
     "📉 7. Novelty Decay",
     "🎮 8. Game retention simulation",
     "📋 9. Executive Readout",
+    "🔐 10. Fixed-horizon review",
 ])
 
 # ----------------- TAB 1: DESIGNER & SIZING -----------------
@@ -703,6 +704,7 @@ with tab8:
 # ----------------- TAB 9: EXECUTIVE READOUT -----------------
 with tab9:
     st.subheader("Executive Decision Card & Readout Generator")
+    st.caption("Legacy illustrative simulator verdict only; no production approval. Use the fixed-horizon review for a separate worthwhile-effect and adverse-guardrail exercise.")
 
     fin_impact = calculate_financial_impact(
         baseline_conversions=conv_ctrl,
@@ -775,3 +777,9 @@ with tab9:
     )
     with st.expander("Preview Full Markdown Report"):
         st.markdown(report_md)
+
+
+# ----------------- TAB 10: FIXED-HORIZON REVIEW (synthetic aggregate) -----------------
+with tab10:
+    from experiment_review.ui import render_fixed_horizon
+    render_fixed_horizon(st)

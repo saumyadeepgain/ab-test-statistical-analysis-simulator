@@ -1,0 +1,67 @@
+{
+  "decision": "CANDIDATE_FOR_HUMAN_REVIEW",
+  "reason": "Primary improvement is bounded above the worthwhile margin, and all adverse endpoint upper bounds meet their limits. Review causal, operational and cost assumptions; no launch is approved.",
+  "scope": "Synthetic fixed-horizon aggregate review; no launch or live data",
+  "controls": {
+    "control_users": 12000,
+    "treatment_users": 12000,
+    "min_control_users": 10000,
+    "min_treatment_users": 10000,
+    "treatment_allocation": 0.5,
+    "family_alpha": 0.05,
+    "srm_alpha": 0.001,
+    "final_read": true
+  },
+  "allocation": {
+    "srm_p_value": 1.0,
+    "srm_flag": false,
+    "method": "Exact two-sided binomial test"
+  },
+  "inference": {
+    "endpoints": 3,
+    "arm_interval_alpha": 0.008333333333333333,
+    "family_confidence_at_least": 0.95,
+    "method": "Bonferroni over 2m exact Clopper-Pearson arm intervals; subtract opposite endpoints"
+  },
+  "metrics": [
+    {
+      "name": "Primary success",
+      "kind": "benefit",
+      "control_events": 1200,
+      "treatment_events": 1800,
+      "control_rate": 0.1,
+      "treatment_rate": 0.15,
+      "difference": 0.04999999999999999,
+      "lower": 0.03407167436717837,
+      "upper": 0.06588618877680377,
+      "margin": 0.01,
+      "assessment": "Meets benefit margin"
+    },
+    {
+      "name": "Support complaints",
+      "kind": "adverse",
+      "control_events": 240,
+      "treatment_events": 250,
+      "control_rate": 0.02,
+      "treatment_rate": 0.020833333333333332,
+      "difference": 0.0008333333333333318,
+      "lower": -0.0060673016218049,
+      "upper": 0.0077331363411477436,
+      "margin": 0.01,
+      "assessment": "Meets harm limit"
+    },
+    {
+      "name": "Refund requests",
+      "kind": "adverse",
+      "control_events": 120,
+      "treatment_events": 125,
+      "control_rate": 0.01,
+      "treatment_rate": 0.010416666666666666,
+      "difference": 0.0004166666666666659,
+      "lower": -0.004517162919582403,
+      "upper": 0.005349958493143703,
+      "margin": 0.01,
+      "assessment": "Meets harm limit"
+    }
+  ]
+}
