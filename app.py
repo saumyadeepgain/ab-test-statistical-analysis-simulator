@@ -96,7 +96,7 @@ st.markdown("""
 # ----------------- SIDEBAR CONTROLS -----------------
 with st.sidebar:
     st.title("⚙️ Experiment Config")
-    st.caption("2026 Production Experimentation Engine")
+    st.caption("Research and simulation workspace")
 
     preset_choice = st.selectbox(
         "Industry Preset Scenario",
@@ -212,9 +212,10 @@ duration_info = calculate_test_duration(
 # ----------------- MAIN CONTENT HEADER -----------------
 st.title("📊 A/B Test Design & Statistical Analysis Simulator")
 st.markdown(
-    "A production-grade, 2026-relevant product experimentation suite demonstrating **pre-experiment sizing**, "
+    "An educational product experimentation simulator demonstrating **pre-experiment sizing**, "
     "**pre-flight SRM diagnostics**, **frequentist & Bayesian inference**, **outlier Winsorization**, "
-    "**the peeking problem**, **CUPED variance reduction**, and **simulated retention analysis**."
+    "**the peeking problem**, **CUPED variance reduction**, and **simulated retention analysis**. "
+    "Results are illustrative and require human review; this workspace does not authorize a production launch."
 )
 
 # Top KPI Summary Row
@@ -256,7 +257,7 @@ with kpi4:
     """, unsafe_allow_html=True)
 
 # ----------------- TAB NAVIGATION -----------------
-tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
     "📐 1. Designer & Sizing",
     "🧪 2. Live Simulation & SRM",
     "⚖️ 3. Frequentist vs. Bayesian",
@@ -266,6 +267,7 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs([
     "📉 7. Novelty Decay",
     "🎮 8. Game retention simulation",
     "📋 9. Executive Readout",
+    "🔐 10. Fixed-horizon review",
 ])
 
 # ----------------- TAB 1: DESIGNER & SIZING -----------------
@@ -367,7 +369,8 @@ with tab2:
             f"{freq_res['absolute_lift']*100:+.2f} percentage points",
         )
     with col_res4:
-        st.metric("P-Value", f"{freq_res['p_value']:.4f}", f"{'Significant' if freq_res['is_significant'] else 'Not Significant'}")
+        st.metric("Two-sided p-value", f"{freq_res['p_value']:.4f}")
+        st.caption("Statistically significant." if freq_res["is_significant"] else "Not statistically significant.")
 
     st.markdown("---")
     s_col1, s_col2 = st.columns(2)
@@ -415,7 +418,7 @@ with tab2:
         fig_forest.add_vline(x=0, line_dash="dash", line_color="#94a3b8", annotation_text="Zero Lift (Null)")
         fig_forest.add_vline(x=mde_pct, line_dash="dot", line_color="#059669", annotation_text="Target MDE")
         fig_forest.update_layout(
-            title="<b>Forest Plot: Observed Lift with 95% Confidence Interval</b>",
+            title=f"<b>Forest Plot: Observed Lift with {1-alpha:.0%} Confidence Interval</b>",
             xaxis_title="Relative Lift (%)",
             template="plotly_white",
             height=370,
@@ -441,7 +444,7 @@ with tab3:
             <div class="metric-value">{freq_res['p_value']:.4f} <span style="font-size:1rem;">(p-value)</span></div>
             <div class="metric-sub">
                 • <b>Z-Statistic:</b> {freq_res['z_statistic']:.3f}<br>
-                • <b>95% CI (Abs):</b> [{freq_res['ci_abs_lower']*100:.2f}pp, {freq_res['ci_abs_upper']*100:.2f}pp]<br>
+                • <b>{1-alpha:.0%} CI (Abs):</b> [{freq_res['ci_abs_lower']*100:.2f}pp, {freq_res['ci_abs_upper']*100:.2f}pp]<br>
                 • <b>Conclusion:</b> {'Reject Null (Stat-Sig)' if freq_res['is_significant'] else 'Fail to Reject Null'}
             </div>
         </div>
@@ -496,7 +499,8 @@ with tab4:
         n_peek_sims = st.slider("Monte Carlo Runs (A/A Tests)", min_value=100, max_value=800, value=300, step=50)
         run_peek_btn = st.button("🚀 Run Peeking Simulation", type="primary")
 
-    if run_peek_btn or "peek_sim_cache" not in st.session_state:
+    peek_key = (n_peek_sims, baseline_rate, alpha)
+    if run_peek_btn or st.session_state.get("peek_sim_key") != peek_key:
         with st.spinner("Running Monte Carlo null-effect simulations..."):
             sim_peek_res = simulate_peeking_problem(
                 n_simulations=n_peek_sims,
@@ -506,6 +510,7 @@ with tab4:
                 alpha=alpha,
             )
             st.session_state["peek_sim_cache"] = sim_peek_res
+            st.session_state["peek_sim_key"] = peek_key
     else:
         sim_peek_res = st.session_state["peek_sim_cache"]
 
@@ -519,7 +524,7 @@ with tab4:
             y="false_positive_rate_pct",
             text="false_positive_rate_pct",
             labels={"peeks_count": "Number of Times You Checked (Peeks)", "false_positive_rate_pct": "False Positive Rate (%)"},
-            title="<b>False Positive Rate Inflation under Continuous Peeking (Nominal α = 5%)</b>",
+            title=f"<b>False Positive Rate Inflation under Continuous Peeking (Nominal α = {alpha:.0%})</b>",
             color="false_positive_rate_pct",
             color_continuous_scale="Reds",
         )
@@ -527,18 +532,18 @@ with tab4:
         fig_fpr.update_layout(template="plotly_white", coloraxis_showscale=False)
         st.plotly_chart(fig_fpr, use_container_width=True)
 
-    st.subheader("The Modern Solution: Always-Valid Sequential Testing (mSPRT)")
+    st.subheader("Sequential Testing Illustration (plug-in variance; unvalidated)")
     msprt_res = compute_msprt_p_value(conv_ctrl, n_ctrl, conv_trt, n_trt)
     st.markdown(f"""
-    - **Standard P-Value:** `{freq_res['p_value']:.4f}` *(Only valid if evaluated once at N={sizing['sample_size_per_arm']:,})*
-    - **mSPRT Always-Valid P-Value:** `{msprt_res['always_valid_p_value']:.4f}` *(Guaranteed Type I error control under daily continuous monitoring)*
+    - **Standard P-Value:** `{freq_res['p_value']:.4f}` *(Fixed-horizon inference requires a pre-specified stopping rule and valid test assumptions)*
+    - **Plug-in mSPRT-style diagnostic:** `{msprt_res['always_valid_p_value']:.4f}` *(Not an always-valid p-value; this adaptive variance illustration has no demonstrated optional-stopping guarantee. Do not use as a stopping or launch rule.)*
     """)
 
     st.markdown("---")
-    st.subheader("🧪 A/A Test Validation: Empirical ~5% False Positive Rate & Uniformity")
+    st.subheader(f"🧪 A/A Simulation: Nominal {alpha:.0%} False Positive Rate & Uniformity")
     st.markdown(
         "A rigorous A/A test runs two identical cohorts through the pipeline under the null ($H_0$). "
-        "A well-calibrated platform produces a **uniform distribution of p-values U(0, 1)** where exactly ~5% of tests "
+        f"Under a calibrated continuous null model, p-values are approximately uniform; about {alpha:.0%} of tests are expected to "
         "fall in the false-positive rejection region."
     )
     aa_col1, aa_col2 = st.columns([1, 2])
@@ -546,14 +551,16 @@ with tab4:
         n_aa_sims = st.slider("A/A Simulation Runs", 500, 3000, 1500, 250, key="aa_runs_slider")
         run_aa_btn = st.button("▶️ Run A/A Calibration Test", key="btn_run_aa")
 
-    if run_aa_btn or "aa_cache" not in st.session_state:
+    aa_key = (n_aa_sims, baseline_rate, alpha)
+    if run_aa_btn or st.session_state.get("aa_sim_key") != aa_key:
         aa_sim_out = simulate_aa_test(
-            n_simulations=n_aa_sims if run_aa_btn else 1000,
+            n_simulations=n_aa_sims,
             n_users_per_arm=2000,
             baseline_p=baseline_rate,
             alpha=alpha,
         )
         st.session_state["aa_cache"] = aa_sim_out
+        st.session_state["aa_sim_key"] = aa_key
     else:
         aa_sim_out = st.session_state["aa_cache"]
 
@@ -683,10 +690,13 @@ with tab8:
         st.metric("Total Players", f"{len(df_cookie):,}", f"Control: {cookie_analysis['n_control']:,} | Treatment: {cookie_analysis['n_treatment']:,}")
     with cc2:
         srm_stat = cookie_analysis["srm_result"]
-        st.metric("Pre-Flight SRM Status", srm_stat["status"], f"p = {srm_stat['p_value']:.4f}")
+        st.metric("Pre-Flight SRM Status", srm_stat["status"])
+        st.caption(f"p = {srm_stat['p_value']:.4f}")
     with cc3:
         t_r7 = cookie_analysis["test_retention_7"]
-        st.metric("Day 7 Retention Lift", f"{t_r7['relative_lift']*100:.2f}%", f"p = {t_r7['p_value']:.4f} ({'Significant' if t_r7['is_significant'] else 'Not Significant'})")
+        st.metric("Day 7 Retention Relative Change", f"{t_r7['relative_lift']*100:+.2f}%")
+        significance = "statistically significant" if t_r7["is_significant"] else "not statistically significant"
+        st.caption(f"Two-sided p = {t_r7['p_value']:.4f} ({significance}). Significance does not imply an improvement.")
 
     st.write(
         f"Day 7 retention moved from {t_r7['control_rate']:.2%} to {t_r7['treatment_rate']:.2%} "
@@ -703,6 +713,7 @@ with tab8:
 # ----------------- TAB 9: EXECUTIVE READOUT -----------------
 with tab9:
     st.subheader("Executive Decision Card & Readout Generator")
+    st.caption("Legacy illustrative simulator verdict only; no production approval. Use the fixed-horizon review for a separate worthwhile-effect and adverse-guardrail exercise.")
 
     fin_impact = calculate_financial_impact(
         baseline_conversions=conv_ctrl,
@@ -729,8 +740,8 @@ with tab9:
         guardrail_metric_name="Page Latency",
     )
 
-    box_bg = "#ecfdf5" if verdict["action"] == "SHIP" else ("#fef2f2" if "DO NOT SHIP" in verdict["action"] else "#fffbeb")
-    box_border = "#10b981" if verdict["action"] == "SHIP" else ("#ef4444" if "DO NOT SHIP" in verdict["action"] else "#f59e0b")
+    box_bg = "#fef2f2" if "DO NOT SHIP" in verdict["action"] else "#fffbeb"
+    box_border = "#ef4444" if "DO NOT SHIP" in verdict["action"] else "#f59e0b"
     st.markdown(f"""
     <div class="verdict-box" style="background-color: {box_bg}; border: 2px solid {box_border};">
         <h2 style="margin: 0; color: #0f172a;">{verdict['verdict_icon']} VERDICT: {verdict['verdict']}</h2>
@@ -739,13 +750,14 @@ with tab9:
     </div>
     """, unsafe_allow_html=True)
 
+    st.caption("Synthetic scenario, not observed revenue, profit or a forecast. Assumes fixed annual traffic, order value and conversion effect; excludes cost and uncertainty in those assumptions.")
     f1, f2, f3 = st.columns(3)
     with f1:
-        st.metric("Projected Annual Revenue Lift", f"${fin_impact['point_incremental_revenue']:,.2f}")
+        st.metric("Illustrative annual gross revenue change", f"${fin_impact['point_incremental_revenue']:,.2f}")
     with f2:
-        st.metric("95% CI Lower Bound Revenue", f"${fin_impact['ci_lower_revenue']:,.2f}")
+        st.metric(f"{1-alpha:.0%} effect-CI scenario lower", f"${fin_impact['ci_lower_revenue']:,.2f}")
     with f3:
-        st.metric("95% CI Upper Bound Revenue", f"${fin_impact['ci_upper_revenue']:,.2f}")
+        st.metric(f"{1-alpha:.0%} effect-CI scenario upper", f"${fin_impact['ci_upper_revenue']:,.2f}")
 
     design_dict = {
         "baseline_rate": baseline_rate,
@@ -775,3 +787,9 @@ with tab9:
     )
     with st.expander("Preview Full Markdown Report"):
         st.markdown(report_md)
+
+
+# ----------------- TAB 10: FIXED-HORIZON REVIEW (synthetic aggregate) -----------------
+with tab10:
+    from experiment_review.ui import render_fixed_horizon
+    render_fixed_horizon(st)

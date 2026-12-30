@@ -6,7 +6,7 @@ The [Cartscope experiment planner](https://saumyadeep-gain.onrender.com/cartscop
 
 The hosted Python demo uses sample data and may take a minute or two to wake up.
 
-**Should a mobile game move its first gate from level 30 to level 40?** Use this example to design an experiment, check allocation, estimate lift and decide whether a change deserves a rollout. A nine-tab Streamlit app also lets you vary the assumptions.
+**Should a mobile game move its first gate from level 30 to level 40?** Use this example to design an experiment, check allocation, estimate lift and decide whether a change deserves a rollout. The original nine-tab Streamlit simulator lets you vary the assumptions; the optional tenth tab adds a conservative fixed-horizon review.
 
 [Experiment dashboard](app.py) · [Statistical tests](src/frequentist.py) · [Decision rules](src/reporting.py) · [Test suite](tests)
 
@@ -56,3 +56,13 @@ for day in (1, 7):
 | What is the probability of a positive lift under a chosen prior? | [Beta-binomial model](src/bayesian.py) | [Posterior distributions](images/bayesian_posteriors_overlaid.png) |
 
 The simulator uses the design target as a rollout threshold for illustration. In a live experiment, specify a minimum worthwhile effect separately from the minimum detectable effect. Define stopping rules and guardrails before observing the results. An inconclusive test can still be consistent with meaningful benefit or harm.
+
+## Fixed-horizon decision review (optional, synthetic only)
+
+The tenth Streamlit tab exercises an aggregate, prespecified, fixed-horizon review without changing the previous nine tabs or their statistical engines. It separates the **minimum worthwhile absolute lift** from the MDE, requires a single final-read assertion and planned per-arm minimum sample, applies an exact allocation SRM diagnostic, and interprets each adverse binary guardrail through an upper bound on harm. Passing criteria yields **candidate for human review**, never production approval. Run `python -m unittest discover -s tests -p test_fixed_horizon.py -v` to exercise it without launching Streamlit. [Method and synthetic examples](experiment_review/README.md).
+
+The older simulator's MDE-based verdict and plug-in-variance sequential illustration remain educational examples, not guarantees of actual optional-stopping validity or real launch risk. Use a prospectively validated sequential design for live repeated looks. A family confidence level is not the probability that a realized launch is safe or successful.
+
+### Review safety and regression
+
+The legacy simulator and exported readout now require human review rather than approving rollout, describe nominal significance/power without interpreting them as the probability a launch is safe, and explicitly label the plug-in sequential illustration and conditional gross revenue scenario as educational. Fixed-horizon statistical calculations are unchanged. Local verification on 30 December 2026: 43 pytest tests passed and full ten-tab Streamlit AppTest rendered with zero exceptions. The review-only CI runs bounded synthetic core, copy and reporting checks. Current public deployed simulator is older; do not treat these review fixes as production deployment.

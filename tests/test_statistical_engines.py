@@ -209,7 +209,7 @@ def test_decision_verdict_rules():
         ci_upper=0.32,
         p_value=0.008,
     )
-    assert win_verdict["action"] == "SHIP"
+    assert win_verdict["action"] == "REVIEW REQUIRED"
 
     srm_verdict = generate_decision_verdict(
         is_stat_sig=True,
