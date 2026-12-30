@@ -53,12 +53,18 @@ st.set_page_config(
     page_title="A/B Test Design & Statistical Analysis Simulator",
     page_icon="📊",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 # Custom Styling
 st.markdown("""
 <style>
+    @media (max-width: 640px) {
+        [data-testid="stMainBlockContainer"] { padding-top: 4.5rem; }
+        [data-testid="stMain"] h1 { font-size: 1.75rem; line-height: 1.18; }
+        [data-testid="stMain"] h2 { font-size: 1.45rem; }
+    }
+
     .metric-card {
         background-color: #f8fafc;
         border: 1px solid #e2e8f0;
@@ -211,11 +217,10 @@ duration_info = calculate_test_duration(
 
 # ----------------- MAIN CONTENT HEADER -----------------
 st.title("📊 A/B Test Design & Statistical Analysis Simulator")
+st.caption("[← Portfolio](https://saumyadeep-gain.onrender.com/#work) · Open the sidebar to change the scenario, traffic and target lift.")
 st.markdown(
-    "An educational product experimentation simulator demonstrating **pre-experiment sizing**, "
-    "**pre-flight SRM diagnostics**, **frequentist & Bayesian inference**, **outlier Winsorization**, "
-    "**the peeking problem**, **CUPED variance reduction**, and **simulated retention analysis**. "
-    "Results are illustrative and require human review; this workspace does not authorize a production launch."
+    "Use this educational product experimentation simulator to size an A/B test and compare methods. "
+    "This simulated analysis does not authorize a production launch."
 )
 
 # Top KPI Summary Row
