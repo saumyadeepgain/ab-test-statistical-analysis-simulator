@@ -59,3 +59,7 @@ The deterministic unit tests cover exact interval endpoints, enumerated small-sa
 - [SciPy: exact Clopper–Pearson confidence interval](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats._result_classes.BinomTestResult.proportion_ci.html)
 - [SciPy: two-sided exact binomial test](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html)
 - [NIST exact binomial](https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbino.htm)
+
+## Offline visual decision card
+
+Open [fixed_horizon_review.html](fixed_horizon_review.html) locally. It renders only the already-saved synthetic aggregate result with a common percentage-point scale, interval and predeclared margin for each endpoint. Regenerate from the repository root with `python experiment_review/render_review.py` (standard library only). It is a static visual, separate from the ten-tab Streamlit application. The audit checked exact fixture replay and desktop/mobile Chromium rendering (1440, 390 and 360 px; no document overflow, uncaught page errors or external requests). This does not establish current live website or production readiness.

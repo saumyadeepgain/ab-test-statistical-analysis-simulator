@@ -96,7 +96,7 @@ st.markdown("""
 # ----------------- SIDEBAR CONTROLS -----------------
 with st.sidebar:
     st.title("⚙️ Experiment Config")
-    st.caption("2026 Production Experimentation Engine")
+    st.caption("Research and simulation workspace")
 
     preset_choice = st.selectbox(
         "Industry Preset Scenario",
@@ -212,9 +212,10 @@ duration_info = calculate_test_duration(
 # ----------------- MAIN CONTENT HEADER -----------------
 st.title("📊 A/B Test Design & Statistical Analysis Simulator")
 st.markdown(
-    "A production-grade, 2026-relevant product experimentation suite demonstrating **pre-experiment sizing**, "
+    "An educational product experimentation simulator demonstrating **pre-experiment sizing**, "
     "**pre-flight SRM diagnostics**, **frequentist & Bayesian inference**, **outlier Winsorization**, "
-    "**the peeking problem**, **CUPED variance reduction**, and **simulated retention analysis**."
+    "**the peeking problem**, **CUPED variance reduction**, and **simulated retention analysis**. "
+    "Results are illustrative and require human review; this workspace does not authorize a production launch."
 )
 
 # Top KPI Summary Row
@@ -368,7 +369,8 @@ with tab2:
             f"{freq_res['absolute_lift']*100:+.2f} percentage points",
         )
     with col_res4:
-        st.metric("P-Value", f"{freq_res['p_value']:.4f}", f"{'Significant' if freq_res['is_significant'] else 'Not Significant'}")
+        st.metric("Two-sided p-value", f"{freq_res['p_value']:.4f}")
+        st.caption("Statistically significant." if freq_res["is_significant"] else "Not statistically significant.")
 
     st.markdown("---")
     s_col1, s_col2 = st.columns(2)
@@ -684,10 +686,13 @@ with tab8:
         st.metric("Total Players", f"{len(df_cookie):,}", f"Control: {cookie_analysis['n_control']:,} | Treatment: {cookie_analysis['n_treatment']:,}")
     with cc2:
         srm_stat = cookie_analysis["srm_result"]
-        st.metric("Pre-Flight SRM Status", srm_stat["status"], f"p = {srm_stat['p_value']:.4f}")
+        st.metric("Pre-Flight SRM Status", srm_stat["status"])
+        st.caption(f"p = {srm_stat['p_value']:.4f}")
     with cc3:
         t_r7 = cookie_analysis["test_retention_7"]
-        st.metric("Day 7 Retention Lift", f"{t_r7['relative_lift']*100:.2f}%", f"p = {t_r7['p_value']:.4f} ({'Significant' if t_r7['is_significant'] else 'Not Significant'})")
+        st.metric("Day 7 Retention Relative Change", f"{t_r7['relative_lift']*100:+.2f}%")
+        significance = "statistically significant" if t_r7["is_significant"] else "not statistically significant"
+        st.caption(f"Two-sided p = {t_r7['p_value']:.4f} ({significance}). Significance does not imply an improvement.")
 
     st.write(
         f"Day 7 retention moved from {t_r7['control_rate']:.2%} to {t_r7['treatment_rate']:.2%} "
