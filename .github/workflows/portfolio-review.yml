@@ -1,0 +1,32 @@
+name: Portfolio review evidence checks
+on:
+  push:
+    branches: ['portfolio/refinement-2026-12-30']
+permissions:
+  contents: read
+concurrency:
+  group: portfolio-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install only tested core dependencies
+        run: 'python -m pip install --only-binary=:all: numpy==2.3.5 scipy==1.17.0'
+      - name: Run fixed-horizon synthetic tests
+        run: python -m unittest discover -s tests -p test_fixed_horizon.py -v
+      - name: Run UI copy contract tests
+        run: python -m unittest discover -s tests -p test_ui_copy_contract.py -v
+      - name: Run review-only reporting safeguards
+        run: python -m unittest discover -s tests -p test_reporting_review_only.py -v
+      - name: Verify static evidence replay
+        run: |
+          python -m experiment_review.render_review
+          git diff --exit-code -- experiment_review/fixed_horizon_review.html
