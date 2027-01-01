@@ -1,5 +1,9 @@
 # A/B testing simulator
 
+[**Run 1,000 simulated A/B trials**](https://saumyadeep-gain.onrender.com/experiment.html) · [Plan an experiment in Cartscope](https://saumyadeep-gain.onrender.com/cartscope.html#experiment)
+
+The browser simulator accepts the baseline, planned effect and per-arm count from Cartscope within its input range. Set the true lift to zero to explore false positives. It simulates fixed-horizon tests using a normal approximation and runs locally.
+
 [Open Cartscope](https://saumyadeep-gain.onrender.com/cartscope.html#experiment) · [Launch Python dashboard](https://experiments-sgain.onrender.com) · [Project portfolio](https://saumyadeep-gain.onrender.com/)
 
 The [Cartscope experiment planner](https://saumyadeep-gain.onrender.com/cartscope.html#experiment) also accepts aggregate user and success counts. Load the game example to reproduce the day 7 result without installing Python.
